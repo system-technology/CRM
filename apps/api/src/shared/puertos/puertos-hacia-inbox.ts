@@ -33,3 +33,12 @@ export abstract class PuertoConversacionesDeMiembro {
    */
   abstract soltarLasDe(tx: ClienteTenant, tenantId: string, usuarioId: string): Promise<number>;
 }
+
+/**
+ * Lo que `identity` necesita de `inbox` para los primeros pasos del asistente de bienvenida:
+ * saber si la agencia tiene al menos un canal de WhatsApp activo.
+ */
+export abstract class PuertoCanalWhatsappActivo {
+  /** `true` si el tenant tiene al menos un canal WhatsApp activo y no revocado. */
+  abstract existeCanalActivo(tenantId: string): Promise<boolean>;
+}

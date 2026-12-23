@@ -105,3 +105,12 @@ export abstract class PuertoVersionAceptada {
     version: number,
   ): Promise<VersionAceptada | null>;
 }
+
+/**
+ * Lo que `identity` necesita de `quoting` para los primeros pasos del asistente de bienvenida:
+ * saber si la agencia tiene al menos un producto activo en su catálogo.
+ */
+export abstract class PuertoCatalogoActivo {
+  /** `true` si el tenant tiene al menos un paquete no eliminado. */
+  abstract existeProductoActivo(tenantId: string): Promise<boolean>;
+}
