@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState, useEffect, useMemo, use } from 'react';
+import React, { Suspense, useState, useEffect, useLayoutEffect, useMemo, use } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -51,6 +51,7 @@ import {
   construirMensajeErrorAccionable,
 } from '../../../../lib/estados-ui-logica';
 import { usePermisos, explicacionFaltaPermiso } from '../../../../lib/permisos';
+import { useEstablecerTituloDocumento } from '../../../../lib/titulo-documento-contexto';
 import { alcanceDeVista, TEXTO_SOLO_LO_PROPIO } from '../../../../lib/alcance-de-vista';
 import { AvisoSoloLoPropio } from '../../../../components/comun/aviso-de-alcance';
 import {
@@ -198,6 +199,13 @@ function Contacto360Contenido({ params: paramsPromise }: Contacto360PageProps) {
   useEffect(() => {
     void cargarDatos();
   }, [contactoId]);
+
+  // Título de pestaña con el nombre del contacto (N8 del diagnóstico T-618)
+  const { establecerTitulo } = useEstablecerTituloDocumento();
+  useLayoutEffect(() => {
+    if (!ficha?.contacto?.nombre) return;
+    establecerTitulo(`${ficha.contacto.nombre} · ViajaPro`);
+  }, [establecerTitulo, ficha?.contacto?.nombre]);
 
   // Guardar edición de contacto
   const handleGuardarContacto = async (cambios: EditarContacto) => {
