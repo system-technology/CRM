@@ -36,7 +36,9 @@ export function EnlaceAConversacion({
 }: EnlaceAConversacionProps) {
   const router = useRouter();
   const [buscando, setBuscando] = useState(false);
-  const respaldo = '/bandeja';
+  // Si sabemos con quién se quiere chatear, el respaldo filtra la bandeja por ese contacto
+  // en lugar de dejar una lista genérica donde hay que buscar a ojo (diagnóstico T-618, N2).
+  const respaldo = termino ? `/bandeja?buscar=${encodeURIComponent(termino)}` : '/bandeja';
 
   const alTocar = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
