@@ -109,7 +109,7 @@ export function AvisoSinConexion() {
           onClick={() => {
             void verificarConexionManual();
           }}
-          className="text-2xs inline-flex min-h-[36px] min-w-[36px] items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold text-amber-900 shadow-2xs transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100 dark:hover:bg-amber-800"
+          className="inline-flex min-h-[36px] min-w-[36px] items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 shadow-2xs transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-700 dark:bg-amber-900 dark:text-amber-100 dark:hover:bg-amber-800"
         >
           <RefreshCw
             className={`h-3 w-3 ${comprobando ? 'animate-spin' : ''}`}
