@@ -72,9 +72,10 @@ import { fijarZonaAgencia } from '../../lib/formato';
 import {
   entradasDeHojaMas,
   entradaParaUsuario,
-  entradasDelMenu,
   esDetalleMovilDeBandeja,
   esVisiblePara,
+  gruposDelMenu,
+  agruparPorGrupo,
   etiquetaDeBarra,
   moduloActivo,
   type IdDeModulo,
@@ -460,12 +461,16 @@ export function BarraModulos({ sesionInicial }: BarraModulosProps = {}) {
       : sesion
         ? (permiso: Permiso) => tienePermiso(sesion, permiso)
         : null;
-  const modulos = entradasDelMenu()
-    .filter((m) => !tieneElPermiso || esVisiblePara(m, tieneElPermiso))
-    .map((m) => entradaParaUsuario(m, tieneElPermiso));
+  const modulos = gruposDelMenu().map((g) => ({
+    ...g,
+    modulos: g.modulos
+      .filter((m) => !tieneElPermiso || esVisiblePara(m, tieneElPermiso))
+      .map((m) => entradaParaUsuario(m, tieneElPermiso)),
+  }));
   const modulosDeLaHoja = entradasDeHojaMas()
     .filter((m) => !tieneElPermiso || esVisiblePara(m, tieneElPermiso))
     .map((m) => entradaParaUsuario(m, tieneElPermiso));
+  const modulosDeLaHojaAgrupados = agruparPorGrupo(modulosDeLaHoja);
 
   return (
     <>
@@ -670,92 +675,105 @@ export function BarraModulos({ sesionInicial }: BarraModulosProps = {}) {
 
           {/* Lista de Módulos */}
           <nav className="flex w-full flex-col space-y-1">
-            {modulos.map((m) => {
-              const Icon = m.icono;
-              const claveColor = CLAVE_DE_COLOR[m.id];
-              const config = claveColor ? CONFIGURACION_MODULOS[claveColor] : undefined;
-              const nombre =
-                m.id === 'hoy'
-                  ? nombreAccesibleConContador(
-                      m.etiqueta,
-                      contadoresMenu?.hoy ?? 0,
-                      'pendiente',
-                      'pendientes',
-                    )
-                  : m.id === 'seguimientos'
-                    ? nombreAccesibleConContador(
-                        m.etiqueta,
-                        contadoresMenu?.seguimientosVencidos ?? 0,
-                        'vencido',
-                        'vencidos',
-                      )
-                    : m.etiqueta;
-              const cifra =
-                m.id === 'hoy'
-                  ? (contadoresMenu?.hoy ?? 0)
-                  : m.id === 'seguimientos'
-                    ? (contadoresMenu?.seguimientosVencidos ?? 0)
-                    : 0;
-
-              return (
-                <Link
-                  key={m.id}
-                  href={m.ruta}
-                  title={nombre}
-                  aria-label={nombre}
-                  aria-current={m.id === idActivo ? 'page' : undefined}
-                  className={`focus-visible:ring-acento-600 relative flex items-center rounded-xl transition-all duration-200 focus-visible:ring-2 focus-visible:outline-none ${
-                    barraExpandida
-                      ? `objetivo h-10 w-full gap-2.5 px-2.5 ${
-                          m.id === idActivo
-                            ? 'border-l-4 border-[#c9a24b] bg-sky-50 font-semibold text-sky-950 shadow-2xs dark:bg-sky-950/60 dark:text-sky-100'
-                            : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
-                        }`
-                      : `min-h-[44px] w-full flex-col justify-center gap-0.5 py-1.5 [@media(pointer:fine)_and_(min-width:1280px)]:h-11 [@media(pointer:fine)_and_(min-width:1280px)]:w-11 [@media(pointer:fine)_and_(min-width:1280px)]:min-w-[44px] [@media(pointer:fine)_and_(min-width:1280px)]:py-0 ${
-                          m.id === idActivo
-                            ? 'bg-sky-50 font-semibold text-sky-700 shadow-xs ring-2 ring-[#c9a24b] dark:bg-sky-950/60 dark:text-sky-300'
-                            : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
-                        }`
-                  }`}
-                >
+            {modulos.map((grupo) => (
+              <React.Fragment key={grupo.grupo}>
+                {/* Encabezado de grupo (N3, diagnóstico T-618), solo si hay más de un módulo */}
+                {grupo.modulos.length > 1 && (
                   <div
-                    className={
-                      barraExpandida
-                        ? `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                            config
-                              ? `${config.claseBgSuave} ${config.claseTexto}`
-                              : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
-                          }`
-                        : 'shrink-0'
-                    }
+                    className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase dark:text-neutral-500"
+                    data-testid={`grupo-${grupo.grupo}`}
                   >
-                    <Icon className="h-4.5 w-4.5" />
+                    {grupo.etiqueta}
                   </div>
-                  {barraExpandida ? (
-                    <span className="truncate text-xs">{m.etiqueta}</span>
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      data-testid={`etiqueta-riel-${m.id}`}
-                      className="block w-full truncate text-center text-xs leading-tight [@media(pointer:fine)_and_(min-width:1280px)]:hidden"
-                    >
-                      {etiquetaDeBarra(m)}
-                    </span>
-                  )}
-                  {cifra > 0 && (
-                    <span
-                      aria-hidden="true"
-                      data-testid={`contador-menu-${m.id}`}
-                      className={`flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white ${
-                        barraExpandida ? 'ml-auto' : 'absolute -top-0.5 -right-0.5'
+                )}
+                {grupo.modulos.map((m) => {
+                  const Icon = m.icono;
+                  const claveColor = CLAVE_DE_COLOR[m.id];
+                  const config = claveColor ? CONFIGURACION_MODULOS[claveColor] : undefined;
+                  const nombre =
+                    m.id === 'hoy'
+                      ? nombreAccesibleConContador(
+                          m.etiqueta,
+                          contadoresMenu?.hoy ?? 0,
+                          'pendiente',
+                          'pendientes',
+                        )
+                      : m.id === 'seguimientos'
+                        ? nombreAccesibleConContador(
+                            m.etiqueta,
+                            contadoresMenu?.seguimientosVencidos ?? 0,
+                            'vencido',
+                            'vencidos',
+                          )
+                        : m.etiqueta;
+                  const cifra =
+                    m.id === 'hoy'
+                      ? (contadoresMenu?.hoy ?? 0)
+                      : m.id === 'seguimientos'
+                        ? (contadoresMenu?.seguimientosVencidos ?? 0)
+                        : 0;
+
+                  return (
+                    <Link
+                      key={m.id}
+                      href={m.ruta}
+                      title={nombre}
+                      aria-label={nombre}
+                      aria-current={m.id === idActivo ? 'page' : undefined}
+                      className={`focus-visible:ring-acento-600 relative flex items-center rounded-xl transition-all duration-200 focus-visible:ring-2 focus-visible:outline-none ${
+                        barraExpandida
+                          ? `objetivo h-10 w-full gap-2.5 px-2.5 ${
+                              m.id === idActivo
+                                ? 'border-l-4 border-[#c9a24b] bg-sky-50 font-semibold text-sky-950 shadow-2xs dark:bg-sky-950/60 dark:text-sky-100'
+                                : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
+                            }`
+                          : `min-h-[44px] w-full flex-col justify-center gap-0.5 py-1.5 [@media(pointer:fine)_and_(min-width:1280px)]:h-11 [@media(pointer:fine)_and_(min-width:1280px)]:w-11 [@media(pointer:fine)_and_(min-width:1280px)]:min-w-[44px] [@media(pointer:fine)_and_(min-width:1280px)]:py-0 ${
+                              m.id === idActivo
+                                ? 'bg-sky-50 font-semibold text-sky-700 shadow-xs ring-2 ring-[#c9a24b] dark:bg-sky-950/60 dark:text-sky-300'
+                                : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
+                            }`
                       }`}
                     >
-                      {cifra > 99 ? '99+' : cifra}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
+                      <div
+                        className={
+                          barraExpandida
+                            ? `flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                config
+                                  ? `${config.claseBgSuave} ${config.claseTexto}`
+                                  : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'
+                              }`
+                            : 'shrink-0'
+                        }
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </div>
+                      {barraExpandida ? (
+                        <span className="truncate text-xs">{m.etiqueta}</span>
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          data-testid={`etiqueta-riel-${m.id}`}
+                          className="block w-full truncate text-center text-xs leading-tight [@media(pointer:fine)_and_(min-width:1280px)]:hidden"
+                        >
+                          {etiquetaDeBarra(m)}
+                        </span>
+                      )}
+                      {cifra > 0 && (
+                        <span
+                          aria-hidden="true"
+                          data-testid={`contador-menu-${m.id}`}
+                          className={`flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-bold text-white ${
+                            barraExpandida ? 'ml-auto' : 'absolute -top-0.5 -right-0.5'
+                          }`}
+                        >
+                          {cifra > 99 ? '99+' : cifra}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </React.Fragment>
+            ))}
           </nav>
         </div>
 
@@ -931,7 +949,7 @@ export function BarraModulos({ sesionInicial }: BarraModulosProps = {}) {
         <HojaMas
           abierta={masAbierta}
           alCerrar={() => setMasAbierta(false)}
-          modulos={modulosDeLaHoja}
+          grupos={modulosDeLaHojaAgrupados}
           idActivo={idActivo}
           seguimientosVencidos={contadoresMenu?.seguimientosVencidos ?? null}
           noLeidas={conteoNoLeidas}

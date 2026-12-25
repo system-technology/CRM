@@ -9,6 +9,10 @@
  */
 
 import type { Prisma } from '@prisma/client';
+import {
+  POLITICA_POR_DEFECTO,
+  type PoliticaDePrecio,
+} from '@viajapro/domain';
 
 export type ClienteDeSiembra = Prisma.TransactionClient;
 
@@ -299,4 +303,38 @@ export async function sembrarEtiquetasDadas(
 /** Las tres que recibe TODA agencia. Son las mismas que sembró la migración 20261121110000. */
 export async function sembrarEtiquetas(tx: ClienteDeSiembra, tenantId: string): Promise<void> {
   await sembrarEtiquetasDadas(tx, tenantId, ETIQUETAS_SEMBRADAS);
+}
+
+// --- Política de precio por defecto (T-269) --------------------------------------
+// Un solo sitio donde se decide qué política trae una agencia nueva: los valores de
+// POLITICA_POR_DEFECTO y modo AMBOS. Idempotente: si ya existe NO se pisa, porque
+// la agencia puede haber cambiado su política después de la siembra.
+export async function sembrarPoliticaDePrecio(
+  tx: ClienteDeSiembra,
+  tenantId: string,
+): Promise<PoliticaDePrecio> {
+  const fila = await tx.politicaDePrecio.upsert({
+    where: { tenantId },
+    update: {},
+    create: {
+      tenantId,
+      modoDeCatalogo: 'AMBOS',
+      porcentaje: POLITICA_POR_DEFECTO.porcentaje,
+      base: POLITICA_POR_DEFECTO.base,
+      origenDeLaVenta: POLITICA_POR_DEFECTO.origenDeLaVenta,
+      redondeoVenta: POLITICA_POR_DEFECTO.redondeoVenta,
+    },
+    select: {
+      porcentaje: true,
+      base: true,
+      origenDeLaVenta: true,
+      redondeoVenta: true,
+    },
+  });
+  return {
+    porcentaje: Number(fila.porcentaje),
+    base: fila.base,
+    origenDeLaVenta: fila.origenDeLaVenta,
+    redondeoVenta: fila.redondeoVenta,
+  };
 }
