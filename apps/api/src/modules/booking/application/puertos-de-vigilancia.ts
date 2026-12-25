@@ -6,6 +6,13 @@
 /** Las agencias que pueden tener plazos que vigilar. Solo ids: nada más de «todas las agencias». */
 export abstract class PuertoDeAgenciasVigilables {
   abstract agenciasActivas(): Promise<string[]>;
+  /**
+   * Pares (tenantId, bookingId) de reservas que necesitan aviso de plazo, calculados por la
+   * base de datos con una función SECURITY DEFINER que recorre tenants fijando
+   * app.current_tenant (RLS intacta). Evita abrir una transacción por agencia cuando no hay nada
+   * que avisar.
+   */
+  abstract reservasConPlazoPorAvisar(umbralMs: number): Promise<{ tenantId: string; bookingId: string }[]>;
 }
 
 export abstract class RepositorioDeAvisosDePlazo {

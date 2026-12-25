@@ -89,6 +89,8 @@ export const Paquete = z.object({
   activo: z.boolean(),
   mayoristaId: Id.nullable(),
   creadoEn: Instante,
+  /** URL firmada de la imagen de portada (S3/MinIO). Nula si no hay imagen. Sin fotos de terceros sin licencia. */
+  imagenPortada: z.string().url().nullable().optional(),
   /** ADR-0017 M2. Opcionales en el esquema: las respuestas previas a M2 no los traen. */
   codigo: z.string().nullable().optional(),
   formato: z.object({ id: Id, nombre: z.string() }).nullable().optional(),
@@ -135,6 +137,8 @@ const CamposDePaquete = z.object({
   codigo: z.string().min(1).max(64).optional(),
   /** Nombre de un formato de viaje de la agencia. */
   formato: z.string().min(1).max(80).optional(),
+  /** URL firmada de la imagen de portada (S3/MinIO). Nula para quitar la imagen existente. */
+  imagenPortada: z.string().url().nullable().optional(),
 });
 
 // "7 días / 6 noches" es la forma normal; "7 días / 7 noches" existe con vuelo nocturno.

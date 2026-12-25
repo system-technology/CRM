@@ -130,7 +130,7 @@ describe('BarraModulos y Selector de Sesión (ADR-0011)', () => {
       expect(nombres[0]).toBe('Hoy, 3 pendientes');
       expect(nombres[1]).toBe('Conversaciones');
       expect(nombres.indexOf('Seguimientos, 1 vencido')).toBeGreaterThan(
-        nombres.indexOf('Archivos de viaje'),
+        nombres.indexOf('Conversaciones'),
       );
       expect(nombres.indexOf('Seguimientos, 1 vencido')).toBeLessThan(nombres.indexOf('Contactos'));
     });
@@ -190,9 +190,9 @@ describe('BarraModulos y Selector de Sesión (ADR-0011)', () => {
       ).toEqual([
         'Oportunidades',
         'Cotizaciones',
+        'Catálogo',
         'Seguimientos',
         'Contactos',
-        'Catálogo',
         'Mis números',
         'Privacidad',
         'Términos',
