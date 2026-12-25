@@ -46,7 +46,7 @@ describe('EnlaceAConversacion', () => {
     });
   });
 
-  it('si no hay conversación de ese contacto, cae a la bandeja sin inventar un id', async () => {
+  it('si no hay conversación de ese contacto, cae a la bandeja filtrada por ese contacto', async () => {
     consultarBandeja.mockResolvedValue({ datos: [conv('otra', 'c-2', '2026-11-22T10:00:00Z')] });
     render(
       <EnlaceAConversacion contactoId="c-1" termino="x">
@@ -54,7 +54,7 @@ describe('EnlaceAConversacion', () => {
       </EnlaceAConversacion>,
     );
     fireEvent.click(screen.getByRole('link'));
-    await waitFor(() => expect(empujar).toHaveBeenCalledWith('/bandeja'));
+    await waitFor(() => expect(empujar).toHaveBeenCalledWith('/bandeja?buscar=x'));
   });
 
   it('si la búsqueda falla, no deja al asesor sin salida', async () => {
@@ -66,7 +66,7 @@ describe('EnlaceAConversacion', () => {
       </EnlaceAConversacion>,
     );
     fireEvent.click(screen.getByRole('link'));
-    await waitFor(() => expect(empujar).toHaveBeenCalledWith('/bandeja'));
+    await waitFor(() => expect(empujar).toHaveBeenCalledWith('/bandeja?buscar=x'));
   });
 
   it('con Ctrl+clic deja actuar al navegador (nueva pestaña) y no busca', () => {

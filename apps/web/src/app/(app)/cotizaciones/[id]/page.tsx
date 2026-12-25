@@ -10,7 +10,7 @@
  * Venta comercial transparente y calculada (R10). Todo a 375 px.
  */
 
-import React, { Suspense, use, useEffect, useState, useMemo } from 'react';
+import React, { Suspense, use, useEffect, useLayoutEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -70,6 +70,7 @@ import {
 } from '../../../../lib/enlaces-viaje-logica';
 import { useEnlacesDelViaje } from '../../../../lib/use-enlaces-del-viaje';
 import { usePermisos } from '../../../../lib/permisos';
+import { useEstablecerTituloDocumento } from '../../../../lib/titulo-documento-contexto';
 import {
   accionAceptarCotizacion,
   archivoTrasAceptar,
@@ -214,6 +215,13 @@ function ContenidoCotizacionGuardada({ params: paramsPromise }: PageProps) {
         setCargando(false);
       });
   }, [id]);
+
+  // Título de pestaña con el título de la cotización (N8 del diagnóstico T-618)
+  const { establecerTitulo } = useEstablecerTituloDocumento();
+  useLayoutEffect(() => {
+    if (!cotizacion?.titulo) return;
+    establecerTitulo(`${cotizacion.titulo} · ViajaPro`);
+  }, [establecerTitulo, cotizacion?.titulo]);
 
   // Versiones ordenadas cronológicamente
   const versionesCronologicas = useMemo(() => {
