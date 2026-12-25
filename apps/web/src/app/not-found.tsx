@@ -23,7 +23,7 @@ export default function NotFound() {
         {/* Insignia y Gráfico de Identidad Turística */}
         <div className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-sky-100 text-sky-700 shadow-sm dark:bg-sky-950/60 dark:text-sky-300">
           <Compass className="h-12 w-12 animate-pulse" aria-hidden="true" />
-          <span className="text-2xs absolute -top-2 -right-2 rounded-full bg-amber-500 px-2 py-0.5 font-extrabold text-white shadow-xs">
+          <span className="absolute -top-2 -right-2 rounded-full bg-amber-500 px-2 py-0.5 text-xs font-extrabold text-white shadow-xs">
             404
           </span>
         </div>

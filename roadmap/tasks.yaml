@@ -13400,7 +13400,7 @@ tasks:
     phase: 1
     priority: P1
     effort: M
-    status: ready
+    status: done
     acceptance:
       - "Fila 3 del diagnostico. MEDIDO: tabla de 877 px dentro de una caja de 340 con overflow hidden, y los
         8 enlaces de ficha viven en x entre 850 y 886"
@@ -13417,7 +13417,7 @@ tasks:
     phase: 1
     priority: P1
     effort: S
-    status: ready
+    status: done
     acceptance:
       - "Fila 5. MEDIDO: dark:bg-neutral-850 NO emite CSS porque neutral-850 no existe en @theme, asi que la
         tarjeta se queda blanca"
@@ -14400,3 +14400,50 @@ tasks:
         instalar el suyo. Ataca la causa y no el sintoma"
       - "Criterio de aceptacion: tras cerrar tres tareas seguidas, cero worktrees huerfanos sin que nadie los
         borre a mano"
+
+  - id: T-671
+    phase: 1
+    title: "Una docena de modales anima con clases que no existen: animate-in, fade-in y slide-in-from-*"
+    type: bug
+    priority: P2
+    effort: S
+    status: ready
+    acceptance:
+      - "HALLAZGO de T-626: las clases animate-in, fade-in y slide-in-from-* NO emiten ningun CSS, porque
+        vienen de un plugin de Tailwind que no esta instalado"
+      - "Aparecen en mas de una docena de modales y avisos: esas animaciones no han corrido nunca"
+      - "Decidir: instalar el plugin, escribir las animaciones a mano en globals.css, o quitarlas"
+      - "La prueba de contraste-de-tokens.spec.ts no mira esos prefijos: ampliarla para que los cace"
+      - "Criterio de aceptacion: cero clases de animacion en el codigo que no emitan CSS, comprobado por
+        prueba"
+
+  - id: T-672
+    phase: 1
+    title: "Los avatares de Contactos salen sin color de fondo pese a llevar estilo en linea"
+    type: bug
+    priority: P3
+    effort: XS
+    status: ready
+    acceptance:
+      - "HALLAZGO de T-626, observado en las capturas del modo demostracion y NO verificado: el avatar
+        lleva un style en linea con el color y aun asi sale sin fondo"
+      - "Sospecha: la Content Security Policy bloquea los estilos en linea"
+      - "Primero reproducirlo y confirmar la causa; si es la CSP, pasar el color a una variable CSS o a
+        clases, no relajar la politica"
+
+  - id: T-673
+    phase: 1
+    title: "Contactos en movil pierde la semantica de tabla: comprobarlo con lector de pantalla"
+    type: a11y
+    priority: P3
+    effort: S
+    status: ready
+    depends_on:
+      - T-626
+    acceptance:
+      - "T-626 apila la tabla en tarjetas con display block y grid bajo 896 px. Eso descarta los roles
+        implicitos de tabla, que es el precio conocido de este patron"
+      - "Cada fila queda como tarjeta con sus etiquetas visibles, asi que la informacion no se pierde a la
+        vista. Falta comprobar que tampoco se pierde al oido"
+      - "Criterio de aceptacion: recorrer Contactos a 390 px con un lector de pantalla y dejar escrito si
+        hace falta role=table, role=row y role=cell explicitos"
