@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { compile } from 'tailwindcss';
 
 /**
  * Contraste de los tokens de color (T-561).
@@ -355,6 +356,49 @@ describe('familias existentes: una familia que no es de nadie no emite CSS (T-56
       'Estos tonos no existen en Tailwind, así que la clase no emite CSS y el estilo se pierde en\n' +
         'silencio (en oscuro sobrevive el color de claro). Usa un tono real de la familia.',
     ).toEqual([]);
+  });
+});
+
+describe('toda clase de color o de tamaño de texto emite CSS (T-627)', () => {
+  /**
+   * Las guardas anteriores reconocen la clase por su forma y se saltaban, p. ej.,
+   * `border-t-neutral-850` o `text-2xs`. Esta no adivina: se la pasa a Tailwind y mira si sale algo.
+   */
+  it('ninguna clase candidata se queda sin regla', async () => {
+    const requerir = createRequire(path.join(RAIZ_WEB, '../package.json'));
+    const compilador = await compile(css, {
+      loadStylesheet: (id, base) => {
+        const ruta = requerir.resolve(id === 'tailwindcss' ? 'tailwindcss/index.css' : id);
+        return Promise.resolve({ path: ruta, base, content: readFileSync(ruta, 'utf8') });
+      },
+    });
+    const raiz = path.resolve(RAIZ_WEB, '../../..');
+    const archivos = execFileSync('git', ['ls-files', '-z', 'apps/web/src', 'packages/ui'], {
+      cwd: raiz,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter((f) => /\.tsx?$/.test(f) && !f.includes('.spec.'));
+    const patron =
+      /(?<![\w-])(?:[^\s"'`{}]*:)?(?:bg|text|border|ring|ring-offset|shadow|from|to|via|divide|outline|decoration|fill|stroke|placeholder|accent|caret)-[\w./[\]()%#,-]+/g;
+    const candidatas = new Map<string, string>();
+    for (const archivo of archivos) {
+      for (const m of readFileSync(path.join(raiz, archivo), 'utf8').matchAll(patron)) {
+        candidatas.set(m[0], archivo);
+      }
+    }
+    expect(candidatas.size, 'el patrón está roto').toBeGreaterThan(100);
+
+    // Una sola compilación con todas; la que tiene regla aparece como selector escapado.
+    const salida = compilador.build([...candidatas.keys()]);
+    // Como CSS.escape: `2xl:` sale `\32 xl\:`.
+    const selector = (clase: string): string =>
+      `.${clase.replace(/[^\w-]/g, '\\$&').replace(/^\d/, (d) => `\\3${d} `)}`;
+    const muertas = [...candidatas]
+      .filter(([clase]) => !salida.includes(selector(clase)))
+      .map(([clase, archivo]) => `  ${clase} — p. ej. ${archivo}`);
+    expect(muertas, 'Estas clases no emiten CSS: el estilo se pierde en silencio.').toEqual([]);
   });
 });
 
