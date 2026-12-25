@@ -14,6 +14,7 @@ export * from './etiquetas.js';
 export * from './inbox.js';
 export * from './plantillas.js';
 export * from './politica-de-precio.js';
+export * from './primeros-pasos.js';
 export * from './vigencias.js';
 export * from './cotizaciones.js';
 export * from './apodo.js';
