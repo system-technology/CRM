@@ -11,6 +11,8 @@ import {
   PuertoSesiones,
   PuertoZonaHoraria,
 } from './domain/puertos.js';
+import { PuertoCanalWhatsappActivo } from '../../shared/puertos/puertos-hacia-inbox.js';
+import { PuertoCatalogoActivo } from '../../shared/puertos/puertos-hacia-quoting.js';
 import {
   PuertoIdentidades,
   PuertoInvitaciones,
@@ -54,6 +56,10 @@ import { MiembrosController } from './interface/miembros.controller.js';
 import { AuthController } from './interface/auth.controller.js';
 import { AjustesDeAgenciaUseCase } from './application/ajustes-de-agencia.use-case.js';
 import { AgenciaAjustesController } from './interface/agencia-ajustes.controller.js';
+import { PrimerosPasosController } from './interface/primeros-pasos.controller.js';
+import { PrimerosPasosUseCase } from './application/primeros-pasos.use-case.js';
+import { CatalogoActivoDeQuoting } from '../../modules/quoting/infrastructure/puertos-de-quoting.prisma.js';
+import { CanalWhatsappActivoDeInbox } from '../../modules/inbox/infrastructure/canal-whatsapp-activo.prisma.js';
 
 /**
  * Identidad y acceso (ADR-0011).
@@ -74,6 +80,7 @@ import { AgenciaAjustesController } from './interface/agencia-ajustes.controller
     AceptarInvitacionController,
     MiembrosController,
     AgenciaAjustesController,
+    PrimerosPasosController,
   ],
   providers: [
     PrismaIdentidadService,
@@ -102,6 +109,9 @@ import { AgenciaAjustesController } from './interface/agencia-ajustes.controller
     ListarMiembrosUseCase,
     ListarMiembrosAsignablesUseCase,
     AjustesDeAgenciaUseCase,
+    PrimerosPasosUseCase,
+    { provide: PuertoCatalogoActivo, useClass: CatalogoActivoDeQuoting },
+    { provide: PuertoCanalWhatsappActivo, useClass: CanalWhatsappActivoDeInbox },
     { provide: ResolutorDeAcceso, useExisting: ResolverAcceso },
     { provide: PuertoSesiones, useClass: SesionesBetterAuth },
     { provide: PuertoMembresias, useClass: MembresiasPrisma },

@@ -86,6 +86,15 @@ export class AgenciasVigilablesPrisma extends PuertoDeAgenciasVigilables {
     });
     return filas.map((f) => f.id);
   }
+
+  async reservasConPlazoPorAvisar(umbralMs: number): Promise<{ tenantId: string; bookingId: string }[]> {
+    return this.prisma.conTenant(async (tx) => {
+      const filas = await tx.$queryRaw<{ tenant_id: string; booking_id: string }[]>`
+        SELECT tenant_id, booking_id FROM public.reservas_con_plazo_por_avisar(${umbralMs})
+      `;
+      return filas.map((f) => ({ tenantId: f.tenant_id, bookingId: f.booking_id }));
+    });
+  }
 }
 
 @Injectable()
