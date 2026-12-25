@@ -14400,3 +14400,18 @@ tasks:
         instalar el suyo. Ataca la causa y no el sintoma"
       - "Criterio de aceptacion: tras cerrar tres tareas seguidas, cero worktrees huerfanos sin que nadie los
         borre a mano"
+
+  - id: T-670
+    phase: 1
+    title: "Desatascar main: los dos enlaces rotos del ADR-0038 dejaban en rojo a todos los PR"
+    type: docs
+    priority: P1
+    effort: XS
+    status: done
+    acceptance:
+      - "CONTEXTO: main llevaba en rojo el check enlaces-de-documentacion desde el PR #539 (2026-11-24). El
+        ADR-0038 citaba 0005-flujo-de-git-y-releases.md y 0016-ciclo-autonomo.md, que no existen"
+      - "EFECTO: como la rotura venia de main, heredaban el rojo los tres PR de producto abiertos (#536, #534
+        y #549), que no tenian ningun defecto propio"
+      - "Nombres reales: 0005-modelo-de-ramas.md y 0016-ciclo-autonomo-con-sesiones-de-opencode.md"
+      - "Criterio de aceptacion: node scripts/comprobar-enlaces.mjs sin roturas nuevas sobre main"
