@@ -1003,7 +1003,7 @@ export default function BandejaConversacionPage() {
           <MigasDePan
             elementos={[
               { etiqueta: 'Hoy', href: '/' },
-              { etiqueta: 'Bandeja', href: hrefLista },
+              { etiqueta: 'Conversaciones', href: hrefLista },
               { etiqueta: detalle.contactoNombre || detalle.contactoTelefono || 'Conversación' },
             ]}
           />
