@@ -47,6 +47,11 @@ import {
 } from '../../../lib/filtros-guardados-logica';
 
 import { TituloDePantalla } from '../../../components/comun/titulo-de-pantalla';
+
+/** Apilada: «etiqueta · valor» a lo ancho de la tarjeta. Con sitio: celda normal de la tabla. */
+const CELDA =
+  'col-span-2 flex items-baseline justify-between gap-3 before:shrink-0 before:font-normal before:text-neutral-600 before:content-[attr(data-etiqueta)] @4xl:table-cell @4xl:px-4 @4xl:py-3 @4xl:before:content-none dark:before:text-neutral-400';
+
 export default function ContactosPage() {
   const { esDemo } = useModoDemo();
   const { sesion } = usePermisos();
@@ -246,7 +251,7 @@ export default function ContactosPage() {
         </header>
 
         {/* Tabla de Contactos con Estados (0c.25) */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6">
           {error ? (
             <AvisoErrorAccionable
               error={construirMensajeErrorAccionable(error, 'CONTACTOS_LISTA')}
@@ -257,152 +262,169 @@ export default function ContactosPage() {
               <EsqueletoTabla filas={6} />
             </div>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-[11px] font-semibold text-neutral-500 dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-400">
-                  <tr>
-                    <th className="px-5 py-3">Contacto / Viajero</th>
-                    <th className="px-4 py-3">Teléfono WhatsApp</th>
-                    <th className="px-4 py-3">Correo</th>
-                    <th className="px-4 py-3">Etiquetas</th>
-                    <th className="px-4 py-3">Consentimiento</th>
-                    <th className="px-4 py-3">Último Contacto</th>
-                    <th className="px-4 py-3 text-right">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
-                  {contactosFiltrados.length === 0 ? (
+            // Una sola tabla: si su caja no da para las siete columnas, cada fila se apila como
+            // tarjeta. Se mide el contenedor y no la pantalla: con el menú lateral, a 768 px tampoco cabe.
+            <div className="@container">
+              <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+                <table className="block w-full text-left text-xs @4xl:table">
+                  <thead className="hidden border-b border-neutral-200 bg-neutral-50 text-[11px] font-semibold text-neutral-500 @4xl:table-header-group dark:border-neutral-800 dark:bg-neutral-800/50 dark:text-neutral-400">
                     <tr>
-                      <td colSpan={7} className="p-2">
-                        <AvisoVacio
-                          titulo="No hay contactos que mostrar"
-                          descripcion={
-                            busqueda
-                              ? `No hay contactos que coincidan con "${busqueda}"`
-                              : etiquetaFiltro !== 'todas' || consentimientoFiltro !== 'todos'
-                                ? 'Prueba a restablecer los filtros para ver todos los contactos.'
-                                : 'El directorio está vacío. Añade contactos desde la bandeja o sincroniza con el CRM.'
-                          }
-                          accion={{
-                            label: 'Restablecer filtros',
-                            onClick: limpiarFiltros,
-                          }}
-                        />
-                      </td>
+                      <th className="px-5 py-3">Contacto / Viajero</th>
+                      <th className="px-4 py-3">Teléfono WhatsApp</th>
+                      <th className="px-4 py-3">Correo</th>
+                      <th className="px-4 py-3">Etiquetas</th>
+                      <th className="px-4 py-3">Consentimiento</th>
+                      <th className="px-4 py-3">Último Contacto</th>
+                      <th className="px-4 py-3 text-right">Acciones</th>
                     </tr>
-                  ) : (
-                    contactosFiltrados.map((c, idx) => {
-                      const avatarColores = generarColorAvatar(c.id);
-                      const iniciales = obtenerIniciales(c.nombre, c.telefono);
-                      const tienePromocional = c.consentimientos.includes('PROMOCIONAL');
+                  </thead>
+                  <tbody className="block divide-y divide-neutral-100 @4xl:table-row-group dark:divide-neutral-800">
+                    {contactosFiltrados.length === 0 ? (
+                      <tr className="block @4xl:table-row">
+                        <td colSpan={7} className="block p-2 @4xl:table-cell">
+                          <AvisoVacio
+                            titulo="No hay contactos que mostrar"
+                            descripcion={
+                              busqueda
+                                ? `No hay contactos que coincidan con "${busqueda}"`
+                                : etiquetaFiltro !== 'todas' || consentimientoFiltro !== 'todos'
+                                  ? 'Prueba a restablecer los filtros para ver todos los contactos.'
+                                  : 'El directorio está vacío. Añade contactos desde la bandeja o sincroniza con el CRM.'
+                            }
+                            accion={{
+                              label: 'Restablecer filtros',
+                              onClick: limpiarFiltros,
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    ) : (
+                      contactosFiltrados.map((c, idx) => {
+                        const avatarColores = generarColorAvatar(c.id);
+                        const iniciales = obtenerIniciales(c.nombre, c.telefono);
+                        const tienePromocional = c.consentimientos.includes('PROMOCIONAL');
 
-                      return (
-                        <tr
-                          key={c.id}
-                          onClick={() => setContactoSeleccionado(c)}
-                          className={`cursor-pointer transition-colors hover:bg-cyan-50/40 dark:hover:bg-neutral-800/40 ${obtenerClaseEscalonada(idx)}`}
-                        >
-                          {/* Nombre + Avatar */}
-                          <td className="px-5 py-3">
-                            <div className="flex items-center space-x-3">
-                              <div
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold select-none"
-                                style={{
-                                  backgroundColor: avatarColores.bg,
-                                  color: avatarColores.text,
-                                }}
-                              >
-                                {iniciales}
-                              </div>
-                              <div className="min-w-0">
-                                <p className="truncate font-semibold text-neutral-900 dark:text-neutral-100">
-                                  {c.nombre || 'Sin nombre registrado'}
-                                </p>
-                                <p className="truncate text-[10px] text-neutral-400">
-                                  Cliente desde {formatearFecha(c.creadoEn, { estilo: 'corta' })}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-
-                          {/* Teléfono */}
-                          <td className="cifra px-4 py-3 font-medium text-neutral-700 dark:text-neutral-300">
-                            {formatearTelefonoVisual(c.telefono, rolActivo)}
-                          </td>
-
-                          {/* Correo */}
-                          <td className="max-w-[160px] truncate px-4 py-3 text-neutral-500 dark:text-neutral-400">
-                            {c.correo || '—'}
-                          </td>
-
-                          {/* Etiquetas */}
-                          <td className="px-4 py-3">
-                            <div className="flex max-w-xs flex-wrap gap-1">
-                              {c.etiquetas.slice(0, 2).map((et) => (
-                                <span
-                                  key={et}
-                                  className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                        return (
+                          <tr
+                            key={c.id}
+                            onClick={() => setContactoSeleccionado(c)}
+                            className={`grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 p-3 transition-colors hover:bg-cyan-50/40 @4xl:table-row @4xl:p-0 dark:hover:bg-neutral-800/40 ${obtenerClaseEscalonada(idx)}`}
+                          >
+                            {/* Nombre + Avatar */}
+                            <td className="col-start-1 row-start-1 min-w-0 self-center @4xl:px-5 @4xl:py-3">
+                              <div className="flex items-center space-x-3">
+                                <div
+                                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold select-none"
+                                  style={{
+                                    backgroundColor: avatarColores.bg,
+                                    color: avatarColores.text,
+                                  }}
                                 >
-                                  {et}
-                                </span>
-                              ))}
-                              {c.etiquetas.length > 2 && (
-                                <span className="rounded-full bg-neutral-100 px-1.5 py-0.5 text-[9px] font-bold text-neutral-500 dark:bg-neutral-800">
-                                  +{c.etiquetas.length - 2}
-                                </span>
-                              )}
-                            </div>
-                          </td>
+                                  {iniciales}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="truncate font-semibold text-neutral-900 dark:text-neutral-100">
+                                    {c.nombre || 'Sin nombre registrado'}
+                                  </p>
+                                  <p className="truncate text-[10px] text-neutral-400">
+                                    Cliente desde {formatearFecha(c.creadoEn, { estilo: 'corta' })}
+                                  </p>
+                                </div>
+                              </div>
+                            </td>
 
-                          {/* Consentimiento */}
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                tienePromocional
-                                  ? 'bg-ok-50 text-ok-800 dark:bg-ok-950/60 dark:text-ok-300'
-                                  : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'
-                              }`}
+                            {/* Teléfono */}
+                            <td
+                              data-etiqueta="Teléfono"
+                              className={`cifra font-medium text-neutral-700 dark:text-neutral-300 ${CELDA}`}
                             >
-                              <UserCheck className="h-3 w-3" />
-                              <span>
-                                {tienePromocional ? 'Transaccional + Mkt' : 'Transaccional'}
+                              {formatearTelefonoVisual(c.telefono, rolActivo)}
+                            </td>
+
+                            {/* Correo */}
+                            <td
+                              data-etiqueta="Correo"
+                              className={`text-neutral-500 dark:text-neutral-400 ${CELDA}`}
+                            >
+                              <span className="block min-w-0 truncate @4xl:max-w-[160px]">
+                                {c.correo || '—'}
                               </span>
-                            </span>
-                          </td>
+                            </td>
 
-                          {/* Último contacto */}
-                          <td className="px-4 py-3 text-[11px] text-neutral-500 dark:text-neutral-400">
-                            {c.ultimoContactoEn ? formatearFecha(c.ultimoContactoEn) : '—'}
-                          </td>
+                            {/* Etiquetas */}
+                            <td data-etiqueta="Etiquetas" className={CELDA}>
+                              <div className="flex max-w-xs flex-wrap justify-end gap-1 @4xl:justify-start">
+                                {c.etiquetas.slice(0, 2).map((et) => (
+                                  <span
+                                    key={et}
+                                    className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                                  >
+                                    {et}
+                                  </span>
+                                ))}
+                                {c.etiquetas.length > 2 && (
+                                  <span className="rounded-full bg-neutral-100 px-1.5 py-0.5 text-[9px] font-bold text-neutral-500 dark:bg-neutral-800">
+                                    +{c.etiquetas.length - 2}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
 
-                          {/* Acciones */}
-                          <td className="px-4 py-3 text-right">
-                            <div className="flex items-center justify-end space-x-2">
-                              <EnlaceAConversacion
-                                contactoId={c.id}
-                                termino={terminoDeBusquedaDelContacto(c)}
-                                onClick={(e) => e.stopPropagation()}
-                                title="Abrir chat en bandeja"
-                                className="hover:text-acento-600 dark:hover:text-acento-400 rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                            {/* Consentimiento */}
+                            <td data-etiqueta="Consentimiento" className={CELDA}>
+                              <span
+                                className={`inline-flex items-center space-x-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                  tienePromocional
+                                    ? 'bg-ok-50 text-ok-800 dark:bg-ok-950/60 dark:text-ok-300'
+                                    : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'
+                                }`}
                               >
-                                <MessageSquare className="h-4 w-4" />
-                              </EnlaceAConversacion>
-                              <Link
-                                href={`/contactos/${c.id}`}
-                                onClick={(e) => e.stopPropagation()}
-                                title="Abrir Ficha 360"
-                                className="hover:text-acento-600 dark:hover:text-acento-400 flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                              >
-                                <ChevronRight className="h-4 w-4" />
-                              </Link>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+                                <UserCheck className="h-3 w-3" />
+                                <span>
+                                  {tienePromocional ? 'Transaccional + Mkt' : 'Transaccional'}
+                                </span>
+                              </span>
+                            </td>
+
+                            {/* Último contacto */}
+                            <td
+                              data-etiqueta="Último contacto"
+                              className={`text-[11px] text-neutral-500 dark:text-neutral-400 ${CELDA}`}
+                            >
+                              {c.ultimoContactoEn ? formatearFecha(c.ultimoContactoEn) : '—'}
+                            </td>
+
+                            {/* Acciones */}
+                            <td className="col-start-2 row-start-1 self-center text-right @4xl:px-4 @4xl:py-3">
+                              <div className="flex items-center justify-end space-x-2">
+                                <EnlaceAConversacion
+                                  contactoId={c.id}
+                                  termino={terminoDeBusquedaDelContacto(c)}
+                                  onClick={(e) => e.stopPropagation()}
+                                  title="Abrir chat en bandeja"
+                                  aria-label={`Abrir chat con ${c.nombre || 'este contacto'}`}
+                                  className="hover:text-acento-600 dark:hover:text-acento-400 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 @4xl:min-h-[36px] @4xl:min-w-[36px] dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                >
+                                  <MessageSquare className="h-4 w-4" />
+                                </EnlaceAConversacion>
+                                <Link
+                                  href={`/contactos/${c.id}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  title="Abrir Ficha 360"
+                                  aria-label={`Abrir la ficha de ${c.nombre || 'este contacto'}`}
+                                  className="hover:text-acento-600 dark:hover:text-acento-400 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 @4xl:min-h-[36px] @4xl:min-w-[36px] dark:text-neutral-400 dark:hover:bg-neutral-800"
+                                >
+                                  <ChevronRight className="h-4 w-4" />
+                                </Link>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
