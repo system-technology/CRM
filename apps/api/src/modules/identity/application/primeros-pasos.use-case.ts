@@ -29,15 +29,22 @@ export class PrimerosPasosUseCase {
   async obtener(): Promise<PrimerosPasos> {
     const { tenantId } = ContextoTenant.obtener();
 
-    const [agencia, miembrosActivos] = await this.prisma.conTenant(async (tx) => [
-      tx.tenant.findUnique({
-        where: { id: tenantId },
-        select: { nombre: true },
-      }),
-      tx.usuario.count({
-        where: { tenantId, activo: true, eliminadoEn: null },
-      }),
-    ]);
+    // `conTenant` devuelve lo que devuelva su callback. Sin `Promise.all` aqui dentro, el
+    // callback entrega un array de promesas de Prisma SIN esperar: `agencia` quedaba siendo un
+    // `Prisma__TenantClient` y `miembrosActivos` un `PrismaPromise<number>`, asi que
+    // `miembrosActivos > 1` era siempre falso y `agencia?.nombre` siempre `undefined`. El
+    // asistente daria todos los pasos por no hechos, en toda agencia y para siempre.
+    const [agencia, miembrosActivos] = await this.prisma.conTenant((tx) =>
+      Promise.all([
+        tx.tenant.findUnique({
+          where: { id: tenantId },
+          select: { nombre: true },
+        }),
+        tx.usuario.count({
+          where: { tenantId, activo: true, eliminadoEn: null },
+        }),
+      ]),
+    );
 
     const [tieneCatalogo, tieneWhatsApp] = await Promise.all([
       this.catalogo.existeProductoActivo(tenantId),
