@@ -6,7 +6,6 @@ import { PuertoDeAgenciasVigilables, RepositorioDeAvisosDePlazo } from './puerto
 import { VigilarPlazosUseCase } from './vigilar-plazos.use-case.js';
 
 const AHORA = new Date('2027-01-10T15:00:00.000Z');
-const UMBRAL_MS = 24 * 60 * 60 * 1000;
 
 const despacho: PuertoAvisoDeEventosDeDominio = { avisar: vi.fn() };
 
