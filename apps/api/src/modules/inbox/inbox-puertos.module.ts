@@ -5,6 +5,7 @@
  */
 import { Global, Module } from '@nestjs/common';
 import {
+  PuertoCanalWhatsappActivo,
   PuertoConversacionesDeMiembro,
   PuertoConversacionesVisibles,
 } from '../../shared/puertos/puertos-hacia-inbox.js';
@@ -12,6 +13,7 @@ import { PuertoRespuestaParaReportes } from '../../shared/puertos/puertos-de-rep
 import { RespuestaParaReportesPrisma } from './infrastructure/respuesta-para-reportes.prisma.js';
 import { ConversacionesDeMiembroDeInbox } from './infrastructure/conversaciones-de-miembro.prisma.js';
 import { ConversacionesVisiblesDeInbox } from './infrastructure/conversaciones-visibles.prisma.js';
+import { CanalWhatsappActivoDeInbox } from './infrastructure/canal-whatsapp-activo.prisma.js';
 
 @Global()
 @Module({
@@ -19,11 +21,13 @@ import { ConversacionesVisiblesDeInbox } from './infrastructure/conversaciones-v
     { provide: PuertoConversacionesDeMiembro, useClass: ConversacionesDeMiembroDeInbox },
     { provide: PuertoConversacionesVisibles, useClass: ConversacionesVisiblesDeInbox },
     { provide: PuertoRespuestaParaReportes, useClass: RespuestaParaReportesPrisma },
+    { provide: PuertoCanalWhatsappActivo, useClass: CanalWhatsappActivoDeInbox },
   ],
   exports: [
     PuertoConversacionesDeMiembro,
     PuertoConversacionesVisibles,
     PuertoRespuestaParaReportes,
+    PuertoCanalWhatsappActivo,
   ],
 })
 export class InboxPuertosModule {}
