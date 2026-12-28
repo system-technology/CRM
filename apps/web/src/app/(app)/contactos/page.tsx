@@ -258,7 +258,7 @@ export default function ContactosPage() {
               onReintentar={cargarContactos}
             />
           ) : cargando ? (
-            <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="overflow-hidden overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-2xs dark:border-neutral-800 dark:bg-neutral-900">
               <EsqueletoTabla filas={6} />
             </div>
           ) : (

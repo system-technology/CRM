@@ -13,7 +13,7 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client';
-import { POLITICA_POR_DEFECTO, type PoliticaDePrecio } from '@viajapro/domain';
+import { POLITICA_POR_DEFECTO } from '@viajapro/domain';
 import {
   CAMPOS_DEL_PAQUETE,
   NOMBRE_DEL_MAYORISTA_POR_CONFIRMAR,
@@ -28,6 +28,7 @@ import {
   sembrarEtiquetas,
   sembrarFormatos,
   sembrarMotivosDePerdida,
+  sembrarPoliticaDePrecio,
   sembrarRoles,
 } from './siembra-de-tenant.js';
 
@@ -251,26 +252,8 @@ export async function sembrarAgenciaDesdeCatalogo(
     await sembrarEtiquetas(tx, tenant.id);
     const formatos = await sembrarFormatos(tx, tenant.id);
 
-    // La política de la agencia: las mismas cifras por defecto que la demo. `AMBOS` como en
-    // `semilla-catalogo-real.ts`. Si ya existe NO se pisa: puede haberla cambiado la agencia.
-    const fila = await tx.politicaDePrecio.upsert({
-      where: { tenantId: tenant.id },
-      update: {},
-      create: {
-        tenantId: tenant.id,
-        modoDeCatalogo: 'AMBOS',
-        porcentaje: POLITICA_POR_DEFECTO.porcentaje,
-        base: POLITICA_POR_DEFECTO.base,
-        origenDeLaVenta: POLITICA_POR_DEFECTO.origenDeLaVenta,
-        redondeoVenta: POLITICA_POR_DEFECTO.redondeoVenta,
-      },
-    });
-    const politica: PoliticaDePrecio = {
-      porcentaje: Number(fila.porcentaje),
-      base: fila.base,
-      origenDeLaVenta: fila.origenDeLaVenta,
-      redondeoVenta: fila.redondeoVenta,
-    };
+    // La política de la agencia: idempotente, sin pisar una ya existente (T-269).
+    const politica = await sembrarPoliticaDePrecio(tx, tenant.id);
 
     await tx.definicionCampoPersonalizado.createMany({
       data: CAMPOS_DEL_PAQUETE.map((c) => ({ tenantId: tenant.id, entidad: 'PAQUETE', ...c })),

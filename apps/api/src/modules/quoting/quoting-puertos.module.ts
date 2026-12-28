@@ -5,6 +5,7 @@
  */
 import { Global, Module } from '@nestjs/common';
 import {
+  PuertoCatalogoActivo,
   PuertoCotizacionParaWhatsapp,
   PuertoExistenciaDePaquete,
   PuertoVersionAceptada,
@@ -12,7 +13,10 @@ import {
 import { PuertoCotizacionesParaReportes } from '../../shared/puertos/puertos-de-reportes.js';
 import { CotizacionesParaReportesPrisma } from './infrastructure/cotizaciones-para-reportes.prisma.js';
 import { CotizacionParaWhatsappPrisma } from './infrastructure/cotizacion-para-whatsapp.prisma.js';
-import { ExistenciaDePaqueteDeQuoting } from './infrastructure/puertos-de-quoting.prisma.js';
+import {
+  CatalogoActivoDeQuoting,
+  ExistenciaDePaqueteDeQuoting,
+} from './infrastructure/puertos-de-quoting.prisma.js';
 import { VersionAceptadaDeQuoting } from './infrastructure/version-aceptada.prisma.js';
 
 @Global()
@@ -22,12 +26,14 @@ import { VersionAceptadaDeQuoting } from './infrastructure/version-aceptada.pris
     { provide: PuertoCotizacionParaWhatsapp, useClass: CotizacionParaWhatsappPrisma },
     { provide: PuertoVersionAceptada, useClass: VersionAceptadaDeQuoting },
     { provide: PuertoCotizacionesParaReportes, useClass: CotizacionesParaReportesPrisma },
+    { provide: PuertoCatalogoActivo, useClass: CatalogoActivoDeQuoting },
   ],
   exports: [
     PuertoExistenciaDePaquete,
     PuertoCotizacionParaWhatsapp,
     PuertoCotizacionesParaReportes,
     PuertoVersionAceptada,
+    PuertoCatalogoActivo,
   ],
 })
 export class QuotingPuertosModule {}

@@ -133,7 +133,7 @@ viaje · Seguimientos · Contactos · Catálogo · Reportes · Configuración**.
 | Pieza | Lee |
 |---|---|
 | Menú lateral | `NAVEGACION` filtrada por `permiso`, agrupada por `grupo`. Activo = `moduloActivo()`, con `aria-current="page"` |
-| Barra móvil | Exactamente las 3 entradas con `movil: 'barra'` (`etiquetaCorta ?? etiqueta`), más «Buscar» y «Más». «Más» abre una hoja con las entradas `'mas'` y la campana. Se oculta en las subrutas con `detalleAPantallaCompletaEnMovil` |
+| Barra móvil | Las entradas con `movil: 'barra'` en el orden de la tabla, seguidas de la acción `Cotizar` (`ACCIONES` con `despuesDe: 'conversaciones`) y «Más». «Más» abre una hoja con las entradas `'mas'` y la campana. «Buscar» vive en la lupa de la cabecera móvil (`CabeceraMovil`) y en la cabecera de escritorio, no ocupa un sitio en la barra inferior. Se oculta en las subrutas con `detalleAPantallaCompletaEnMovil` |
 | Paleta Ctrl+K | Un comando por entrada de `NAVEGACION` (con su `etiqueta`, filtrada por permiso), más `ACCIONES` |
 | Migas | Solo en segundo nivel: `moduloActivo().etiqueta` → `ruta`, y la hoja la aporta la página (nombre, file). Nunca un nivel que no sea pantalla |
 | H1 | `<TituloDePantalla />` en las páginas de primer nivel, que lee la `etiqueta`. Los detalles pintan su propio nombre |

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { HojaMas } from './hoja-mas';
-import { entradasDeHojaMas } from '../../lib/navegacion';
+import { entradasDeHojaMas, agruparPorGrupo } from '../../lib/navegacion';
 
 afterEach(cleanup);
 
@@ -15,7 +15,7 @@ function pintar(propiedades: Partial<React.ComponentProps<typeof HojaMas>> = {})
   render(
     <HojaMas
       abierta
-      modulos={entradasDeHojaMas()}
+      grupos={agruparPorGrupo(entradasDeHojaMas())}
       idActivo={null}
       seguimientosVencidos={null}
       noLeidas={0}
@@ -44,27 +44,29 @@ describe('HojaMas (T-320)', () => {
     expect(modulos.map((e) => e.textContent)).toEqual([
       'Oportunidades',
       'Cotizaciones',
+      'Catálogo',
       'Cobros',
       'Seguimientos',
       'Contactos',
-      'Catálogo',
       'Reportes de la agencia',
       'Configuración',
     ]);
     expect(modulos.map((e) => e.getAttribute('href'))).toEqual([
       '/pipeline',
       '/cotizaciones',
+      '/catalogo',
       '/cobros',
       '/seguimientos',
       '/contactos',
-      '/catalogo',
       '/reportes',
       '/configuracion',
     ]);
   });
 
   it('refleja el filtrado por permiso: solo pinta los módulos que recibe', () => {
-    pintar({ modulos: entradasDeHojaMas().filter((m) => m.id !== 'configuracion') });
+    pintar({
+      grupos: agruparPorGrupo(entradasDeHojaMas().filter((m) => m.id !== 'configuracion')),
+    });
     expect(screen.queryByText('Configuración')).toBeNull();
     expect(screen.getByText('Reportes de la agencia')).toBeDefined();
   });
