@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { inboxApi } from '../../../../lib/inbox-api';
 import { useInboxSocket } from '../../../../lib/inbox-socket';
+import { useEstablecerTituloDocumento } from '../../../../lib/titulo-documento-contexto';
 import { usePermisos, explicacionFaltaPermiso } from '../../../../lib/permisos';
 import { obtenerFichaDeContacto } from '../../../../lib/crm-api';
 import {
@@ -494,6 +495,16 @@ export default function BandejaConversacionPage() {
   const cotizacionParaEnviar = searchParams.get('enviarCotizacion');
   // Volver a la lista conserva el filtro por etiqueta que viaja en la URL (T-326).
   const hrefLista = hrefConFiltro('/bandeja', soloFiltroDeEtiquetas(searchParams));
+
+  // Título de pestaña con el nombre del contacto (N8 del diagnóstico T-618)
+  const { establecerTitulo } = useEstablecerTituloDocumento();
+  useLayoutEffect(() => {
+    if (!detalle) return;
+    establecerTitulo(
+      `${detalle.contactoNombre || detalle.contactoTelefono || 'Conversación'} · ViajaPro`,
+    );
+  }, [establecerTitulo, detalle?.contactoNombre, detalle?.contactoTelefono]);
+
   const [cotizacionInicialId, setCotizacionInicialId] = useState<string | undefined>(undefined);
   useEffect(() => {
     if (!cotizacionParaEnviar || !detalle) return;
@@ -1003,7 +1014,7 @@ export default function BandejaConversacionPage() {
           <MigasDePan
             elementos={[
               { etiqueta: 'Hoy', href: '/' },
-              { etiqueta: 'Bandeja', href: hrefLista },
+              { etiqueta: 'Conversaciones', href: hrefLista },
               { etiqueta: detalle.contactoNombre || detalle.contactoTelefono || 'Conversación' },
             ]}
           />
