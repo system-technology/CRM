@@ -14447,3 +14447,34 @@ tasks:
         vista. Falta comprobar que tampoco se pierde al oido"
       - "Criterio de aceptacion: recorrer Contactos a 390 px con un lector de pantalla y dejar escrito si
         hace falta role=table, role=row y role=cell explicitos"
+
+  - id: T-674
+    phase: 1
+    title: "Seis aserciones de tipo innecesarias que el eslint del lote de dependencias deja en rojo"
+    type: chore
+    priority: P2
+    effort: XS
+    status: done
+    acceptance:
+      - "CONTEXTO: el eslint que trae el PR #556 (lote de menores y parches) marca seis aserciones con
+        no-unnecessary-type-assertion en apps/api. lint es compuerta obligatoria"
+      - "Se sacan antes y por separado para que el PR de dependencias entre limpio"
+      - "Criterio de aceptacion: typecheck 9/9 y lint 7/7 con las dependencias de main Y con las del #556"
+
+  - id: T-675
+    phase: 1
+    title: "strict y dismiss_stale_reviews se muerden la cola: cada avance de main borra las aprobaciones"
+    type: infra
+    priority: P1
+    effort: S
+    status: ready
+    acceptance:
+      - "MEDIDO el 2026-12-28: el propietario aprobo el PR #558 el 25 a las 17:55 UTC sobre cb47ead. Al
+        empujar la resolucion de un conflicto, GitHub descarto la aprobacion (DISMISSED)"
+      - "CAUSA: la proteccion tiene strict true (la rama debe estar al dia) y dismiss_stale_reviews true.
+        Cada avance de main obliga a actualizar la rama, y esa actualizacion borra la firma"
+      - "EFECTO: con un main activo, un PR con code owner solo entra si se aprueba en la ventana entre la
+        ultima actualizacion y el merge. Es un punto muerto, no una molestia"
+      - "Opciones: a) desactivar dismiss_stale_reviews; b) usar merge queue, que actualiza y fusiona sin
+        pasar por una revision nueva; c) dejarlo y asumir la ventana"
+      - "DECISION DEL PROPIETARIO: toca la proteccion de rama, que es suya"
