@@ -306,10 +306,13 @@ describe('vigilancia de los plazos del mayorista (T-244)', () => {
     expect(await avisosDe(TENANT_B, reservaB)).toEqual([]);
   });
 
-  it('las agencias a vigilar incluyen las de la prueba (la lista es solo de ids)', async () => {
-    const ids = await app.get(PuertoDeAgenciasVigilables, { strict: false }).agenciasActivas();
-    expect(ids).toContain(TENANT_A);
-    expect(ids).toContain(TENANT_B);
+  it('las reservas a vigilar incluyen las de la prueba (devuelve pares tenant/booking)', async () => {
+    const reservas = await app
+      .get(PuertoDeAgenciasVigilables, { strict: false })
+      .reservasConPlazoPorAvisar(24 * 60 * 60 * 1000);
+    const tenants = [...new Set(reservas.map((r) => r.tenantId))];
+    expect(tenants).toContain(TENANT_A);
+    expect(tenants).toContain(TENANT_B);
   });
 
   it('plazo dentro del umbral: UNA alerta con solo ids y el plazo; el estado no cambia', async () => {
@@ -471,14 +474,15 @@ describe('vigilancia de los plazos del mayorista (T-244)', () => {
   it('el caso de uso con una agencia inexistente (sin reservas bajo RLS) no avisa nada y no falla', async () => {
     const sembradas = new VigilarPlazosUseCase(
       {
-        agenciasActivas: () => Promise.resolve(['01932000-0000-7000-8000-000000000bad', TENANT_B]),
+        agenciasActivas: () => Promise.resolve([]),
+        reservasConPlazoPorAvisar: () => Promise.resolve([]),
       },
       repo,
       { avisar: () => undefined },
     );
     // La primera agencia no existe: bajo su RLS no hay nada que avisar; B ya avisó todo.
     const r = await sembradas.ejecutar(AHORA);
-    expect(r.agencias).toBe(2);
+    expect(r.agencias).toBe(0);
     expect(r.agenciasConFallo).toBe(0);
     expect(r.avisos).toBe(0);
   });

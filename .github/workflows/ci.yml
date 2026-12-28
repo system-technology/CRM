@@ -235,6 +235,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # `aislamiento.spec.ts` importa `siembra-de-tenant.ts`, que desde T-269 importa
+      # `@viajapro/domain`. Ese paquete solo publica `dist/` en sus `exports`, asi que sin
+      # compilarlo antes vitest no resuelve el import y **la compuerta se declara ROJA sin
+      # haber probado nada**: hasta los controles del mutante salian en rojo. No se quita.
+      - name: Compilar los paquetes del espacio de trabajo que usan las pruebas
+        run: pnpm --filter @viajapro/domain build
+
       - name: Generar el cliente de Prisma
         run: pnpm db:generate
         env:
