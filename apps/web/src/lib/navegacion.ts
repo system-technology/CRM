@@ -331,6 +331,70 @@ export function esVisiblePara(
   return lista.some(tiene);
 }
 
+/**
+ * N3 del diagnóstico T-618: encabezados de grupo en el idioma del asesor.
+ * Los grupos de un solo módulo (hoy, clientes) no llevan encabezado: sería ruido.
+ */
+export interface GrupoModulos {
+  grupo: GrupoDeNavegacion;
+  etiqueta: string;
+  modulos: readonly EntradaDeNavegacion[];
+}
+
+export const ETIQUETAS_DE_GRUPO: Record<GrupoDeNavegacion, string> = {
+  hoy: 'Hoy',
+  atender: 'Atender',
+  vender: 'Vender',
+  operar: 'Operar',
+  clientes: 'Clientes',
+  agencia: 'La agencia',
+};
+
+/**
+ * Devuelve los grupos que tienen módulos en `enMenu`, con sus módulos.
+ * Los grupos de un solo módulo se incluyen también (sin encabezado en el renderizado).
+ * Los módulos vienen sin filtrar por permiso; el caller debe aplicar esVisiblePara.
+ * El orden sigue el orden de aparición en la tabla NAVEGACION.
+ */
+export function gruposDelMenu(): readonly GrupoModulos[] {
+  const porGrupo = new Map<GrupoDeNavegacion, EntradaDeNavegacion[]>();
+  for (const m of NAVEGACION) {
+    if (!m.enMenu) continue;
+    const lista = porGrupo.get(m.grupo) ?? [];
+    lista.push(m);
+    porGrupo.set(m.grupo, lista);
+  }
+  const salida: GrupoModulos[] = [];
+  for (const [grupo, modulos] of porGrupo) {
+    salida.push({ grupo, etiqueta: ETIQUETAS_DE_GRUPO[grupo], modulos });
+  }
+  return salida;
+}
+
+/**
+ * Agrupa una lista ya filtrada de entradas por su `grupo`.
+ * Incluye todos los grupos, incluso los de un solo módulo.
+ * El caller decide en el renderizado si muestra el encabezado de grupo
+ * solo cuando hay más de un módulo (evitar ruido visual).
+ */
+export function agruparPorGrupo(modulos: readonly EntradaDeNavegacion[]): readonly GrupoModulos[] {
+  const porGrupo = new Map<GrupoDeNavegacion, EntradaDeNavegacion[]>();
+  for (const m of modulos) {
+    const lista = porGrupo.get(m.grupo) ?? [];
+    lista.push(m);
+    porGrupo.set(m.grupo, lista);
+  }
+  const salida: GrupoModulos[] = [];
+  for (const [grupo, modulosDelGrupo] of porGrupo) {
+    salida.push({
+      grupo,
+      etiqueta: ETIQUETAS_DE_GRUPO[grupo],
+      modulos: modulosDelGrupo,
+    });
+  }
+  return salida;
+}
+
 /** `/bandeja/[id]`: en móvil la conversación va a pantalla completa y se oculta la barra inferior. */
 export function esDetalleMovilDeBandeja(pathname: string | null | undefined): boolean {
   return Boolean(pathname && pathname !== '/bandeja' && pathname.startsWith('/bandeja/'));
