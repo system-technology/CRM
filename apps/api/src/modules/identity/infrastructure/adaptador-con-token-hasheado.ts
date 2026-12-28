@@ -141,7 +141,7 @@ export function conTokenDeSesionHasheado<A extends DBAdapter>(base: A): A {
     },
 
     transaction: (callback) =>
-      base.transaction((trx) => callback(conTokenDeSesionHasheado(trx as unknown as A) as never)),
+      base.transaction((trx) => callback(conTokenDeSesionHasheado(trx as unknown as A))),
   };
 
   return envuelto as A;

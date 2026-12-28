@@ -99,7 +99,7 @@ describe('mutaciones con permiso (T-089)', () => {
       (n) =>
         n !== 'constructor' &&
         typeof proto[n] === 'function' &&
-        MUTACIONES.has(Reflect.getMetadata('method', proto[n] as object) as number),
+        MUTACIONES.has(Reflect.getMetadata('method', proto[n]) as number),
     );
     expect(mutaciones).toEqual(['marcarLeida']);
     expect(
@@ -128,7 +128,7 @@ describe('mutaciones con permiso (T-089)', () => {
       (n) =>
         n !== 'constructor' &&
         typeof proto[n] === 'function' &&
-        Reflect.getMetadata('method', proto[n] as object) === RequestMethod.GET,
+        Reflect.getMetadata('method', proto[n]) === RequestMethod.GET,
     );
     expect(lecturas.length).toBeGreaterThan(0);
     for (const nombre of lecturas) {
@@ -164,7 +164,7 @@ describe('mutaciones con permiso (T-089)', () => {
           (n) =>
             n !== 'constructor' &&
             typeof proto[n] === 'function' &&
-            MUTACIONES.has(Reflect.getMetadata('method', proto[n] as object) as number),
+            MUTACIONES.has(Reflect.getMetadata('method', proto[n]) as number),
         );
         expect(mutaciones.length).toBeGreaterThan(0);
         for (const m of mutaciones)
