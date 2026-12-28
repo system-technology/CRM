@@ -4,14 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import { Bell, ChevronRight, X } from 'lucide-react';
 import { nombreAccesibleConContador } from '../../lib/inicio-logica';
-import type { EntradaDeNavegacion, IdDeModulo } from '../../lib/navegacion';
+import type { GrupoModulos, IdDeModulo } from '../../lib/navegacion';
 import { useFocoModal } from '../../lib/use-foco-modal';
 
 export interface HojaMasProps {
   abierta: boolean;
   alCerrar: () => void;
-  /** Módulos `movil: 'mas'` ya filtrados por permiso (`entradasDeHojaMas` + `esVisiblePara`). */
-  modulos: readonly EntradaDeNavegacion[];
+  /** Grupos de módulos `movil: 'mas'` ya filtrados por permiso (agruparPorGrupo + esVisiblePara). */
+  grupos: readonly GrupoModulos[];
   idActivo: IdDeModulo | null;
   /** Vencidos de «Seguimientos» (mismo dato que el menú lateral). `0` o `null`: sin cifra. */
   seguimientosVencidos: number | null;
@@ -41,7 +41,7 @@ const ENLACE_LEGAL =
 export function HojaMas({
   abierta,
   alCerrar,
-  modulos,
+  grupos,
   idActivo,
   seguimientosVencidos,
   noLeidas,
@@ -82,37 +82,52 @@ export function HojaMas({
           </button>
         </div>
 
-        <nav aria-label="Módulos" className="grid grid-cols-2 gap-1">
-          {modulos.map((m) => {
-            const Icono = m.icono;
-            const activo = m.id === idActivo;
-            const cifra = m.id === 'seguimientos' ? (seguimientosVencidos ?? 0) : 0;
-            const nombre =
-              m.id === 'seguimientos'
-                ? nombreAccesibleConContador(m.etiqueta, cifra, 'vencido', 'vencidos')
-                : m.etiqueta;
-            return (
-              <Link
-                key={m.id}
-                href={m.ruta}
-                aria-label={nombre}
-                aria-current={activo ? 'page' : undefined}
-                data-testid={`mas-modulo-${m.id}`}
-                className={`${FILA} ${activo ? FILA_ACTIVA : FILA_NORMAL}`}
-              >
-                <Icono className="h-5 w-5 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{m.etiqueta}</span>
-                {cifra > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] leading-none font-bold text-white"
-                  >
-                    {cifra > 99 ? '99+' : cifra}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+        <nav aria-label="Módulos" className="flex flex-col space-y-1">
+          {grupos.map((grupo) => (
+            <React.Fragment key={grupo.grupo}>
+              {/* Encabezado de grupo (N3), solo si hay más de un módulo */}
+              {grupo.modulos.length > 1 && (
+                <div
+                  className="flex items-center gap-1 px-3 py-1 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase dark:text-neutral-500"
+                  data-testid={`mas-grupo-${grupo.grupo}`}
+                >
+                  {grupo.etiqueta}
+                </div>
+              )}
+              <div className="mb-2 grid grid-cols-2 gap-1">
+                {grupo.modulos.map((m) => {
+                  const Icono = m.icono;
+                  const activo = m.id === idActivo;
+                  const cifra = m.id === 'seguimientos' ? (seguimientosVencidos ?? 0) : 0;
+                  const nombre =
+                    m.id === 'seguimientos'
+                      ? nombreAccesibleConContador(m.etiqueta, cifra, 'vencido', 'vencidos')
+                      : m.etiqueta;
+                  return (
+                    <Link
+                      key={m.id}
+                      href={m.ruta}
+                      aria-label={nombre}
+                      aria-current={activo ? 'page' : undefined}
+                      data-testid={`mas-modulo-${m.id}`}
+                      className={`${FILA} ${activo ? FILA_ACTIVA : FILA_NORMAL}`}
+                    >
+                      <Icono className="h-5 w-5 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">{m.etiqueta}</span>
+                      {cifra > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] leading-none font-bold text-white"
+                        >
+                          {cifra > 99 ? '99+' : cifra}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </React.Fragment>
+          ))}
         </nav>
 
         <div className="mt-2 space-y-1 border-t border-neutral-100 pt-2 dark:border-neutral-800">
