@@ -74,7 +74,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
         {/* Mensaje Amigable en Español */}
         <div className="space-y-2">
-          <span className="text-2xs inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 font-extrabold tracking-wider text-neutral-600 uppercase dark:bg-neutral-800 dark:text-neutral-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1 text-xs font-extrabold tracking-wider text-neutral-600 uppercase dark:bg-neutral-800 dark:text-neutral-300">
             {info.codigo}
           </span>
           <h1 className="text-2xl font-black text-neutral-900 sm:text-3xl dark:text-white">
@@ -135,7 +135,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         {/* Referencia Técnica (Digest) sin filtrar stack trace ni secretos */}
         {error?.digest && (
           <div className="pt-4 text-center">
-            <span className="text-2xs font-mono text-neutral-400">
+            <span className="font-mono text-xs text-neutral-400">
               Ref. Incidencia: {error.digest}
             </span>
           </div>
