@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import Link from 'next/link';
 import {
   AlertTriangle,
   Calendar,
@@ -30,6 +29,8 @@ import {
   filtrarYOrdenarSeguimientos,
   type TipoCategoriaSeguimiento,
 } from '../../../lib/seguimientos-logica';
+import { MigasDePan } from '../../../components/comun/migas-de-pan';
+import { entradaDe } from '../../../lib/navegacion';
 
 import { AvisoSoloLoPropio } from '../../../components/comun/aviso-de-alcance';
 import { alcanceDeVista, TEXTO_SOLO_LO_PROPIO } from '../../../lib/alcance-de-vista';
@@ -129,19 +130,13 @@ export default function SeguimientosPage() {
       {/* Cabecera / Hero */}
       <header className="flex flex-col gap-4 border-b border-neutral-200 pb-5 sm:flex-row sm:items-center sm:justify-between dark:border-neutral-800">
         <div>
-          <nav className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-            <Link href="/" className="hover:text-acento-600 hover:underline">
-              Hoy
-            </Link>
-            <span>/</span>
-            <Link href="/contactos" className="hover:text-acento-600 hover:underline">
-              CRM
-            </Link>
-            <span>/</span>
-            <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-              Seguimientos
-            </span>
-          </nav>
+          <MigasDePan
+            elementos={[
+              { etiqueta: entradaDe('hoy').etiqueta, href: '/' },
+              { etiqueta: entradaDe('contactos').etiqueta, href: '/contactos' },
+              { etiqueta: entradaDe('seguimientos').etiqueta },
+            ]}
+          />
           <div className="mt-1 flex items-center gap-2.5">
             <TituloDePantalla
               modulo="seguimientos"

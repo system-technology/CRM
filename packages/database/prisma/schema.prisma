@@ -817,6 +817,9 @@ model Paquete {
   inclusiones      Json              @default("[]") @db.JsonB
   exclusiones      Json              @default("[]") @db.JsonB
   descripcion      String?           @db.Text
+  /// URL firmada de la imagen de portada (S3/MinIO). Nula si no hay imagen.
+  /// Sin fotos de terceros sin licencia (T-263).
+  imagenPortada    String?           @map("imagen_portada") @db.Text
 
   /// Clave natural preferente entre dos cargas (ADR-0017 §3); el nombre no es clave. Única por
   /// agencia entre los no borrados: índice PARCIAL `paquetes_tenant_id_codigo_key`
