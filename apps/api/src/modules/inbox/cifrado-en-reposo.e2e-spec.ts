@@ -25,7 +25,6 @@ import {
   type ColumnaCifrada,
 } from '../../shared/cifrado/puerto-de-cifrado.js';
 import type { PrismaService } from '../../shared/prisma/prisma.service.js';
-import type { ClienteTenant } from '../../shared/prisma/prisma.service.js';
 import { PrismaWebhookService } from '../../shared/prisma/prisma-webhook.service.js';
 import { ContextoTenant } from '../../shared/tenant/contexto-tenant.js';
 import { EscrituraCrmPrisma } from '../crm/infrastructure/escritura-crm.prisma.js';
@@ -140,7 +139,7 @@ beforeAll(async () => {
   // 2. La nota, por el puerto de `crm` (la transacción del propietario hace de llamador).
   const notas = new NotasDeConversacionDeCrm(cifrado);
   await admin.$transaction((tx) =>
-    notas.crear(tx as unknown as ClienteTenant, {
+    notas.crear(tx, {
       tenantId: TENANT_A,
       conversacionId: conversacion.id,
       contactoId: conversacion.contactoId,
@@ -151,7 +150,7 @@ beforeAll(async () => {
 
   // 3. Las preferencias, por el adaptador de escritura de `crm`.
   const escritura = new EscrituraCrmPrisma(
-    { conTenant: (fn) => admin.$transaction((tx) => fn(tx as unknown as ClienteTenant)) } as Pick<
+    { conTenant: (fn) => admin.$transaction((tx) => fn(tx)) } as Pick<
       PrismaService,
       'conTenant'
     > as PrismaService,
